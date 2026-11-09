@@ -206,14 +206,10 @@ Place captured screenshots in `docs/screenshots/` and reference them below.
 - PgAdmin (PostgreSQL read model): `docs/screenshots/pgadmin.png`
 - SSE live monitor / curl stream: `docs/screenshots/sse-watch.png`
 
-Example markdown embeds (uncomment after adding files):
-
-```md
 ![Swagger UI](docs/screenshots/swagger-ui.png)
 ![Axon Server](docs/screenshots/axon-server.png)
 ![PgAdmin](docs/screenshots/pgadmin.png)
 ![SSE Watch](docs/screenshots/sse-watch.png)
-```
 
 ## Notes
 - The command side uses Axon Server as the event store and message routing infrastructure.
