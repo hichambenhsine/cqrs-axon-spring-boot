@@ -1,5 +1,10 @@
 # CQRS & Event Sourcing Bank Account Management (Axon + Spring Boot)
 
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)
+![Axon Framework](https://img.shields.io/badge/Axon%20Framework-4.10.3-1F6FEB)
+![Maven](https://img.shields.io/badge/Maven-3.x-C71A36?logo=apachemaven&logoColor=white)
+
 ## Domain Context
 This project implements a bank account management system where account state changes are business-sensitive and must be auditable. Instead of mutating a single account row for every operation, the system records each domain fact (account creation, activation, credit, debit, status change) as an immutable event. This makes it possible to reconstruct account state, inspect the full event history, and separate write-side validation from read-side querying.
 
