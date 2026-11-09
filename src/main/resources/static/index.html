@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Live Operations Monitor</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --panel: #ffffff;
+            --ink: #1f2937;
+            --muted: #6b7280;
+            --line: #dbe3ee;
+            --accent: #0f766e;
+            --credit: #166534;
+            --debit: #991b1b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(180deg, #eef4f8 0%, var(--bg) 100%);
+            color: var(--ink);
+        }
+        .container {
+            max-width: 980px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+        h1 { margin: 0 0 8px; font-size: 28px; }
+        p { margin: 0 0 16px; color: var(--muted); }
+        .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        input {
+            flex: 1 1 360px;
+            padding: 10px 12px;
+            border: 1px solid #bfcad8;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 16px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button.secondary {
+            background: #fff;
+            color: var(--accent);
+        }
+        .status {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+        }
+        th { color: #374151; font-weight: 600; background: #f8fafc; }
+        .credit { color: var(--credit); font-weight: 600; }
+        .debit { color: var(--debit); font-weight: 600; }
+        .empty { color: var(--muted); padding: 16px 0; }
+        code { background: #f3f4f6; padding: 2px 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="panel">
+        <h1>Account Live Operations Monitor</h1>
+        <p>Subscribe to real-time account operations over Server-Sent Events from <code>/query/account/watch/{accountId}</code>.</p>
+
+        <div class="row">
+            <input id="accountId" type="text" placeholder="Paste account ID (UUID)">
+            <button id="connectBtn">Connect</button>
+            <button id="disconnectBtn" class="secondary">Disconnect</button>
+            <button id="clearBtn" class="secondary">Clear</button>
+        </div>
+
+        <div class="status" id="status">Status: disconnected</div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Currency</th>
+                <th>Operation ID</th>
+            </tr>
+            </thead>
+            <tbody id="rows">
+            <tr><td colspan="5" class="empty">No operations received yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let source = null;
+    const statusEl = document.getElementById('status');
+    const rowsEl = document.getElementById('rows');
+    const accountInput = document.getElementById('accountId');
+
+    function setStatus(text) {
+        statusEl.textContent = 'Status: ' + text;
+    }
+
+    function clearRows() {
+        rowsEl.innerHTML = '<tr><td colspan="5" class="empty">No operations received yet.</td></tr>';
+    }
+
+    function appendOperation(op) {
+        if (!op || !op.type) return;
+        const empty = rowsEl.querySelector('.empty');
+        if (empty) empty.parentElement.remove();
+
+        const tr = document.createElement('tr');
+        const typeClass = op.type === 'CREDIT' ? 'credit' : 'debit';
+        const date = op.date ? new Date(op.date).toLocaleString() : '';
+        tr.innerHTML = `
+            <td>${date}</td>
+            <td class="${typeClass}">${op.type}</td>
+            <td>${op.amount ?? ''}</td>
+            <td>${op.currency ?? ''}</td>
+            <td>${op.id ?? ''}</td>
+        `;
+        rowsEl.prepend(tr);
+    }
+
+    function disconnect() {
+        if (source) {
+            source.close();
+            source = null;
+        }
+        setStatus('disconnected');
+    }
+
+    function connect() {
+        const accountId = accountInput.value.trim();
+        if (!accountId) {
+            setStatus('please enter an account ID');
+            return;
+        }
+        disconnect();
+        const url = `/query/account/watch/${encodeURIComponent(accountId)}`;
+        source = new EventSource(url);
+        setStatus('connecting to ' + url);
+
+        source.onopen = () => setStatus('connected to ' + accountId);
+        source.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                appendOperation(data);
+            } catch (e) {
+                console.warn('Non-JSON SSE message', event.data);
+            }
+        };
+        source.onerror = () => {
+            setStatus('connection error or closed (check account ID / server)');
+        };
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', connect);
+    document.getElementById('disconnectBtn').addEventListener('click', disconnect);
+    document.getElementById('clearBtn').addEventListener('click', clearRows);
+
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get('accountId');
+    if (preset) {
+        accountInput.value = preset;
+        connect();
+    }
+</script>
+</body>
+</html>
