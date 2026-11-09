@@ -1,0 +1,182 @@
+classDiagram
+    direction LR
+
+    class AccountCommandController {
+        +createAccount(AddAccountRequestDTO) CompletableFuture~String~
+        +creditAccount(CreditAccountRequestDTO) CompletableFuture~String~
+        +debitAccount(DebitAccountRequestDTO) CompletableFuture~String~
+        +updateStatus(UpdateAccountStatusRequestDTO) CompletableFuture~String~
+        +events(String accountId) Stream
+    }
+
+    class AccountQueryController {
+        +getAllAccounts() CompletableFuture~List~Account~~
+        +getAccountStatement(String accountId) CompletableFuture~AccountStatementResponseDTO~
+        +watch(String accountId) Flux~AccountOperation~
+    }
+
+    class AccountAggregate {
+        -String accountId
+        -double balance
+        -AccountStatus status
+        +AccountAggregate(AddAccountCommand)
+        +handle(CreditAccountCommand)
+        +handle(DebitAccountCommand)
+        +handle(UpdateAccountStatusCommand)
+        +on(AccountCreatedEvent)
+        +on(AccountActivatedEvent)
+        +on(AccountCreditedEvent)
+        +on(AccountDebitedEvent)
+        +on(AccountStatusUpdatedEvent)
+    }
+
+    class AddAccountCommand {
+        +String id
+        +double initialBalance
+        +String currency
+        +AccountStatus status
+    }
+    class CreditAccountCommand {
+        +String id
+        +double amount
+        +String currency
+    }
+    class DebitAccountCommand {
+        +String id
+        +double amount
+        +String currency
+    }
+    class UpdateAccountStatusCommand {
+        +String id
+        +AccountStatus status
+    }
+
+    class AccountCreatedEvent {
+        +String id
+        +double initialBalance
+        +AccountStatus status
+        +String currency
+    }
+    class AccountActivatedEvent {
+        +String id
+        +AccountStatus status
+    }
+    class AccountCreditedEvent {
+        +String id
+        +double amount
+        +String currency
+    }
+    class AccountDebitedEvent {
+        +String id
+        +double amount
+        +String currency
+    }
+    class AccountStatusUpdatedEvent {
+        +String id
+        +AccountStatus status
+    }
+
+    class AccountEventHandler {
+        +on(AccountCreatedEvent, EventMessage)
+        +on(AccountActivatedEvent)
+        +on(AccountCreditedEvent, EventMessage)
+        +on(AccountDebitedEvent, EventMessage)
+        +on(AccountStatusUpdatedEvent)
+    }
+
+    class AccountQueryHandler {
+        +on(GetAllAccountsQuery) List~Account~
+        +on(GetAccountStatementQuery) AccountStatementResponseDTO
+        +on(WatchEventQuery) AccountOperation
+    }
+
+    class Account {
+        -String id
+        -double balance
+        -String currency
+        -AccountStatus status
+        -Instant createdAt
+    }
+
+    class AccountOperation {
+        -Long id
+        -Instant date
+        -double amount
+        -OperationType type
+        -String currency
+    }
+
+    class AccountRepository {
+        <<interface>>
+    }
+    class AccountOperationRepository {
+        <<interface>>
+        +findByAccountIdOrderByDateDesc(String accountId) List~AccountOperation~
+    }
+
+    class GetAllAccountsQuery
+    class GetAccountStatementQuery {
+        +String accountId
+    }
+    class WatchEventQuery {
+        +String accountId
+    }
+    class AccountStatementResponseDTO {
+        +Account account
+        +List~AccountOperation~ operations
+    }
+
+    class AccountStatus {
+        <<enumeration>>
+        CREATED
+        ACTIVATED
+        SUSPENDED
+        BLOCKED
+    }
+    class OperationType {
+        <<enumeration>>
+        CREDIT
+        DEBIT
+    }
+
+    AccountCommandController --> AddAccountCommand : dispatches
+    AccountCommandController --> CreditAccountCommand : dispatches
+    AccountCommandController --> DebitAccountCommand : dispatches
+    AccountCommandController --> UpdateAccountStatusCommand : dispatches
+
+    AddAccountCommand ..> AccountAggregate : handled by
+    CreditAccountCommand ..> AccountAggregate : handled by
+    DebitAccountCommand ..> AccountAggregate : handled by
+    UpdateAccountStatusCommand ..> AccountAggregate : handled by
+
+    AccountAggregate ..> AccountCreatedEvent : applies
+    AccountAggregate ..> AccountActivatedEvent : applies
+    AccountAggregate ..> AccountCreditedEvent : applies
+    AccountAggregate ..> AccountDebitedEvent : applies
+    AccountAggregate ..> AccountStatusUpdatedEvent : applies
+
+    AccountCreatedEvent ..> AccountEventHandler : projected by
+    AccountActivatedEvent ..> AccountEventHandler : projected by
+    AccountCreditedEvent ..> AccountEventHandler : projected by
+    AccountDebitedEvent ..> AccountEventHandler : projected by
+    AccountStatusUpdatedEvent ..> AccountEventHandler : projected by
+
+    AccountEventHandler --> AccountRepository : updates
+    AccountEventHandler --> AccountOperationRepository : saves
+    AccountEventHandler --> WatchEventQuery : emits update
+
+    AccountQueryController --> GetAllAccountsQuery : queries
+    AccountQueryController --> GetAccountStatementQuery : queries
+    AccountQueryController --> WatchEventQuery : subscribes
+
+    GetAllAccountsQuery ..> AccountQueryHandler : handled by
+    GetAccountStatementQuery ..> AccountQueryHandler : handled by
+    WatchEventQuery ..> AccountQueryHandler : handled by
+
+    AccountQueryHandler --> AccountRepository : reads
+    AccountQueryHandler --> AccountOperationRepository : reads
+    AccountQueryHandler --> AccountStatementResponseDTO : returns
+
+    AccountOperation --> Account : many-to-one
+    Account --> AccountStatus
+    AccountOperation --> OperationType
