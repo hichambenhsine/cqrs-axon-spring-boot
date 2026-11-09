@@ -26,8 +26,8 @@ public class AccountQueryHandler {
     }
 
     @QueryHandler
-    public List<Account> on(GetAllAccountsQuery query) {
-        return accountRepository.findAll();
+    public Account[] on(GetAllAccountsQuery query) {
+        return accountRepository.findAll().toArray(new Account[0]);
     }
 
     @QueryHandler

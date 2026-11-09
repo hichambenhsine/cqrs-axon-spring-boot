@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -31,8 +32,8 @@ public class AccountQueryController {
 
     @GetMapping("/all")
     public CompletableFuture<List<Account>> getAllAccounts() {
-        return queryGateway.query(new GetAllAccountsQuery(),
-                ResponseTypes.multipleInstancesOf(Account.class));
+        return queryGateway.query(new GetAllAccountsQuery(), ResponseTypes.instanceOf(Account[].class))
+                .thenApply(accounts -> accounts == null ? List.of() : Arrays.asList(accounts));
     }
 
     @GetMapping("/statement/{accountId}")
