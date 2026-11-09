@@ -45,42 +45,42 @@ The `AccountAggregate` enforces rules such as:
 
 ```text
 cqrs-axon-spring-boot/
-├── docker-compose.yml
-├── pom.xml
-├── docs/
-│   ├── class-diagram.mmd
-│   └── screenshots/
-├── src/
-│   ├── main/
-│   │   ├── java/io/github/hichambenhsine/cqrs/
-│   │   │   ├── CqrsAxonApplication.java
-│   │   │   ├── config/
-│   │   │   │   └── GlobalExceptionHandler.java
-│   │   │   ├── enums/
-│   │   │   │   ├── AccountStatus.java
-│   │   │   │   └── OperationType.java
-│   │   │   ├── command/
-│   │   │   │   ├── aggregates/AccountAggregate.java
-│   │   │   │   ├── commands/
-│   │   │   │   ├── controllers/AccountCommandController.java
-│   │   │   │   ├── dto/
-│   │   │   │   └── events/
-│   │   │   └── query/
-│   │   │       ├── controllers/AccountQueryController.java
-│   │   │       ├── dto/AccountStatementResponseDTO.java
-│   │   │       ├── entities/
-│   │   │       ├── handlers/
-│   │   │       ├── queries/
-│   │   │       └── repositories/
-│   │   └── resources/
-│   │       ├── application.properties
-│   │       └── static/index.html
-│   └── test/
-│       ├── java/io/github/hichambenhsine/cqrs/
-│       │   ├── command/aggregates/AccountAggregateTest.java
-│       │   └── query/AccountIntegrationTest.java
-│       └── resources/application.properties
-└── README.md
+â”œâ”€â”€ docker-compose.yml
+â”œâ”€â”€ pom.xml
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ class-diagram.mmd
+â”‚   â””â”€â”€ screenshots/
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ main/
+â”‚   â”‚   â”œâ”€â”€ java/io/github/hichambenhsine/cqrs/
+â”‚   â”‚   â”‚   â”œâ”€â”€ CqrsAxonApplication.java
+â”‚   â”‚   â”‚   â”œâ”€â”€ config/
+â”‚   â”‚   â”‚   â”‚   â””â”€â”€ GlobalExceptionHandler.java
+â”‚   â”‚   â”‚   â”œâ”€â”€ enums/
+â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€ AccountStatus.java
+â”‚   â”‚   â”‚   â”‚   â””â”€â”€ OperationType.java
+â”‚   â”‚   â”‚   â”œâ”€â”€ command/
+â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€ aggregates/AccountAggregate.java
+â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€ commands/
+â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€ controllers/AccountCommandController.java
+â”‚   â”‚   â”‚   â”‚   â”œâ”€â”€ dto/
+â”‚   â”‚   â”‚   â”‚   â””â”€â”€ events/
+â”‚   â”‚   â”‚   â””â”€â”€ query/
+â”‚   â”‚   â”‚       â”œâ”€â”€ controllers/AccountQueryController.java
+â”‚   â”‚   â”‚       â”œâ”€â”€ dto/AccountStatementResponseDTO.java
+â”‚   â”‚   â”‚       â”œâ”€â”€ entities/
+â”‚   â”‚   â”‚       â”œâ”€â”€ handlers/
+â”‚   â”‚   â”‚       â”œâ”€â”€ queries/
+â”‚   â”‚   â”‚       â””â”€â”€ repositories/
+â”‚   â”‚   â””â”€â”€ resources/
+â”‚   â”‚       â”œâ”€â”€ application.properties
+â”‚   â”‚       â””â”€â”€ static/index.html
+â”‚   â””â”€â”€ test/
+â”‚       â”œâ”€â”€ java/io/github/hichambenhsine/cqrs/
+â”‚       â”‚   â”œâ”€â”€ command/aggregates/AccountAggregateTest.java
+â”‚       â”‚   â””â”€â”€ query/AccountIntegrationTest.java
+â”‚       â””â”€â”€ resources/application.properties
+â””â”€â”€ README.md
 ```
 
 ## UML Diagram
@@ -102,7 +102,7 @@ docker compose up -d
 
 Services:
 - PostgreSQL: `localhost:5432` (`account_db`, user `postgres`, password `postgres`)
-- PgAdmin: `http://localhost:8088` (login `admin@cqrs.local` / `admin`)
+- PgAdmin: `http://localhost:8088` (login `admin@admin.com` / `admin`)
 - Axon Server dashboard: `http://localhost:8024` (gRPC endpoint `localhost:8124`)
 
 To stop infrastructure:

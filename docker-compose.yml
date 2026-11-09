@@ -20,7 +20,7 @@ services:
     image: dpage/pgadmin4:latest
     container_name: cqrs-pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@cqrs.local
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
     ports:
       - "8088:80"
